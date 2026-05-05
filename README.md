@@ -1,6 +1,6 @@
-# DocGuard — Offline Plagiarism Detection
+# DocGuard — Plagiarism Detection
 
-DocGuard is a robust, privacy-respecting document plagiarism detection tool that runs completely offline. Documents are processed locally and never leave your machine.
+DocGuard is a robust, high-performance document plagiarism detection tool built with Python. It provides an efficient platform for identifying textual overlaps and similarities across large sets of documents.
 
 It utilizes a combination of five advanced Design and Analysis of Algorithms (DAA) techniques to detect text overlaps, exact matches, and paraphrased content:
 

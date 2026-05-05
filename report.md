@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-DocGuard is an offline, privacy-respecting document plagiarism detection tool that combines five Design and Analysis of Algorithms (DAA) techniques to detect text overlaps, exact matches, and paraphrased content between documents. All processing runs locally — documents never leave the user's machine.
+DocGuard is a robust, privacy-respecting document plagiarism detection tool that combines five Design and Analysis of Algorithms (DAA) techniques to detect text overlaps, exact matches, and paraphrased content between documents.
 
 ---
 
