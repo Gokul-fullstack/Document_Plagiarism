@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-title">
+    <h3>🔔 Notifications</h3>
+</div>
+
+<div class="card glass-panel" style="max-width:800px;">
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="glass-inner" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <strong>⚠️ Suspicious activity detected in latest scan</strong>
+                <p class="text-muted" style="margin:0; font-size:0.85rem;">2 pairs were flagged in scan #1a2b3c.</p>
+            </div>
+            <span class="text-muted" style="font-size:0.8rem;">10 mins ago</span>
+        </div>
+        <div class="glass-inner" style="display:flex; justify-content:space-between; align-items:center; opacity:0.7;">
+            <div>
+                <strong>✅ System Update</strong>
+                <p class="text-muted" style="margin:0; font-size:0.85rem;">DocGuard Engine v2.0 successfully deployed.</p>
+            </div>
+            <span class="text-muted" style="font-size:0.8rem;">1 day ago</span>
+        </div>
+        <div class="glass-inner" style="display:flex; justify-content:space-between; align-items:center; opacity:0.7;">
+            <div>
+                <strong>🎉 Welcome to DocGuard Pro</strong>
+                <p class="text-muted" style="margin:0; font-size:0.85rem;">Your account has been upgraded.</p>
+            </div>
+            <span class="text-muted" style="font-size:0.8rem;">3 days ago</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

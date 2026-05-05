@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Welcome Banner -->
+<div class="welcome-banner" data-tilt data-tilt-max="3" data-tilt-perspective="1500">
+    <div class="banner-content">
+        <h2>Welcome to DocGuard 3D 👋</h2>
+        <p>Analyze your documents with our advanced, interactive 3D platform. Detect exact copies and paraphrased content instantly.</p>
+    </div>
+    <div class="banner-graphic">
+        <div class="floating-doc doc-1">📄</div>
+        <div class="floating-doc doc-2">🔍</div>
+        <div class="floating-doc doc-3">📊</div>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="stats-overview">
+    <div class="stat-card glass-panel" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.2">
+        <div class="stat-icon purple">📑</div>
+        <div class="stat-info">
+            <span class="stat-label">Total Documents</span>
+            <strong class="stat-value">{{ total_docs }}</strong>
+        </div>
+    </div>
+    <div class="stat-card glass-panel" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.2">
+        <div class="stat-icon teal">🎯</div>
+        <div class="stat-info">
+            <span class="stat-label">Scans Performed</span>
+            <strong class="stat-value">{{ total_scans }}</strong>
+        </div>
+    </div>
+    <div class="stat-card glass-panel" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.2">
+        <div class="stat-icon orange">⚠️</div>
+        <div class="stat-info">
+            <span class="stat-label">Issues Found</span>
+            <strong class="stat-value">{{ total_issues }}</strong>
+        </div>
+    </div>
+</div>
+
+<!-- Main Upload Area -->
+<div class="app-core-section">
+    <div class="card card-glass upload-container" data-tilt data-tilt-max="2" data-tilt-perspective="2000">
+        <div class="section-title">
+            <h3>Run a New Scan</h3>
+            <span class="badge-new">AI Powered</span>
+        </div>
+        
+        <!-- Upload Zone -->
+        <div id="uploadZone" class="upload-zone interactive-zone">
+            <div class="upload-graphics">
+                <span class="upload-icon">📁</span>
+            </div>
+            <h3>Drag & Drop Documents</h3>
+            <p>Supports .txt, .docx, and .pdf files (2–100 documents)</p>
+            <span class="browse-btn">Browse Files</span>
+            <input type="file" id="fileInput" multiple accept=".txt,.docx,.pdf" style="display:none">
+        </div>
+
+        <!-- File List -->
+        <div id="fileList" class="file-list"></div>
+
+        <!-- Settings -->
+        <div class="settings-panel glass-inner">
+            <div class="setting-group">
+                <label for="threshold">
+                    Detection Strictness: <span id="thresholdLabel" class="setting-value">Balanced</span>
+                </label>
+                <input type="range" id="threshold" min="0.05" max="0.95" step="0.05" value="0.30">
+                <div class="setting-hints">
+                    <span>Relaxed</span>
+                    <span>Strict</span>
+                </div>
+            </div>
+            <div class="setting-group">
+                <label for="shingleSize">Analysis Detail</label>
+                <select id="shingleSize" class="glass-select">
+                    <option value="3">Broad Overview</option>
+                    <option value="5" selected>Standard (Recommended)</option>
+                    <option value="7">Precise Matching</option>
+                    <option value="9">Maximum Detail</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Scan Button -->
+        <button id="scanBtn" class="scan-btn 3d-btn" onclick="startScan()" disabled>
+            <span class="btn-content">
+                <span id="scanSpinner" class="spinner"></span>
+                <span class="btn-icon">🚀</span> Initiate 3D Scan
+            </span>
+            <span class="btn-shimmer"></span>
+        </button>
+
+        <!-- Progress -->
+        <div id="progressContainer" class="progress-container">
+            <div class="progress-bar-track">
+                <div id="progressFill" class="progress-bar-fill glow-effect"></div>
+            </div>
+            <p id="progressText" class="progress-text">Initializing...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Results Section -->
+<section id="resultsSection" class="results-section">
+    <div class="section-title space-between">
+        <h3>📊 Scan Results</h3>
+        <button class="export-btn glass-btn" onclick="exportResults()">
+            📥 Export Report
+        </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+        <div class="summary-card glass-panel" data-tilt data-tilt-max="15" data-tilt-scale="1.05">
+            <div id="totalDocs" class="stat-value text-primary">0</div>
+            <div class="stat-label">Files Checked</div>
+        </div>
+        <div class="summary-card glass-panel" data-tilt data-tilt-max="15" data-tilt-scale="1.05">
+            <div id="pairsChecked" class="stat-value text-secondary">0</div>
+            <div class="stat-label">Comparisons</div>
+        </div>
+        <div class="summary-card glass-panel" data-tilt data-tilt-max="15" data-tilt-scale="1.05">
+            <div id="flaggedPairs" class="stat-value text-warning">0</div>
+            <div class="stat-label">Suspicious Pairs</div>
+        </div>
+        <div class="summary-card glass-panel" data-tilt data-tilt-max="15" data-tilt-scale="1.05">
+            <div id="scanTime" class="stat-value text-success">0s</div>
+            <div class="stat-label">Processing Time</div>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="results-table-container glass-panel">
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Document 1</th>
+                    <th>Document 2</th>
+                    <th>Similarity</th>
+                    <th>Overlap</th>
+                    <th>Matches</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="resultsTableBody">
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Comparison Modal -->
+<section id="comparisonModal" class="comparison-modal glass-panel" style="display:none;">
+    <div class="modal-header">
+        <button class="back-btn glass-btn" onclick="closeComparison()">
+            ← Return
+        </button>
+        <h3>🔍 Deep Analysis</h3>
+        <div class="comparison-scores">
+            <div class="score-pill glass-pill">
+                <span class="score-label">Overall:</span>
+                <strong id="compOverall">0%</strong>
+            </div>
+            <div class="score-pill glass-pill">
+                <span class="score-label">Overlap:</span>
+                <strong id="compJaccard">0%</strong>
+            </div>
+            <div class="score-pill glass-pill">
+                <span class="score-label">Content Match:</span>
+                <strong id="compCosine">0%</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="comparison-container">
+        <div class="doc-panel glass-inner">
+            <div class="doc-panel-header">
+                <div class="doc-icon">1</div>
+                <span id="compDoc1Name">File 1</span>
+            </div>
+            <div id="doc1Content" class="doc-panel-content"></div>
+        </div>
+        <div class="doc-panel glass-inner">
+            <div class="doc-panel-header">
+                <div class="doc-icon">2</div>
+                <span id="compDoc2Name">File 2</span>
+            </div>
+            <div id="doc2Content" class="doc-panel-content"></div>
+        </div>
+    </div>
+
+    <div class="matches-section">
+        <h4>🔗 Exact Matches Found</h4>
+        <div id="matchesList" class="matches-grid"></div>
+    </div>
+</section>
+{% endblock %}

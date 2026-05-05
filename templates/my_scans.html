@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-title">
+    <h3>📂 My Scans History</h3>
+</div>
+
+<div class="results-table-container glass-panel" data-tilt data-tilt-max="2" data-tilt-perspective="2000">
+    {% if scans %}
+    <table class="results-table">
+        <thead>
+            <tr>
+                <th>Scan ID</th>
+                <th>Date</th>
+                <th>Documents</th>
+                <th>Issues Found</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for scan in scans %}
+            <tr>
+                <td class="font-mono">{{ scan.id }}</td>
+                <td>{{ scan.timestamp }}</td>
+                <td>{{ scan.total_documents }}</td>
+                <td>
+                    {% if scan.flagged_pairs > 0 %}
+                    <span class="badge-new" style="background:var(--alert)">{{ scan.flagged_pairs }} Issues</span>
+                    {% else %}
+                    <span class="badge-new" style="background:var(--success)">Clean</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/results?scan_id={{ scan.id }}" class="compare-btn glass-btn-primary">View Report</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📁</div>
+        <h3>No Scans Yet</h3>
+        <p>You haven't run any plagiarism scans. Head over to the dashboard to run your first scan.</p>
+        <a href="/" class="glass-btn-primary" style="display:inline-block; margin-top:1rem; text-decoration:none;">Go to Dashboard</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

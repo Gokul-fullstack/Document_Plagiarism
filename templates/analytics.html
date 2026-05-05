@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-title">
+    <h3>📈 Analytics Dashboard</h3>
+</div>
+
+<div class="stats-overview">
+    <div class="stat-card glass-panel" data-tilt>
+        <div class="stat-icon purple">📊</div>
+        <div class="stat-info">
+            <span class="stat-label">Total Documents Processed</span>
+            <strong class="stat-value">{{ total_docs }}</strong>
+        </div>
+    </div>
+    <div class="stat-card glass-panel" data-tilt>
+        <div class="stat-icon orange">⚠️</div>
+        <div class="stat-info">
+            <span class="stat-label">Total Plagiarism Flags</span>
+            <strong class="stat-value">{{ total_flags }}</strong>
+        </div>
+    </div>
+</div>
+
+<div class="card glass-panel" data-tilt data-tilt-max="2" style="padding:3rem; text-align:center;">
+    <div class="empty-icon" style="font-size:4rem;">📉</div>
+    <h3>Analytics coming soon!</h3>
+    <p class="text-muted">Interactive charts and detailed plagiarism trends over time will appear here.</p>
+</div>
+{% endblock %}

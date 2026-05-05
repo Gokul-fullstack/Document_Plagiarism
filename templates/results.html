@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if error %}
+<!-- Error State -->
+<div class="card glass-panel" style="margin-top:2rem; text-align:center;" data-tilt>
+    <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <h3>{{ error }}</h3>
+        <a href="/" class="back-btn glass-btn mt-2">← Go Back and Try Again</a>
+    </div>
+</div>
+
+{% elif mode == 'compare' and comparison %}
+<!-- Side-by-Side Comparison View -->
+<div class="section-title space-between" style="margin-top: 1.5rem;">
+    <h3>🔍 {{ comparison.doc1 }} vs {{ comparison.doc2 }}</h3>
+    <a href="/?scan_id={{ scan_id }}" class="back-btn glass-btn">
+        ← Back to Results
+    </a>
+</div>
+
+<div class="comparison-scores-top" style="display:flex; gap:1rem; margin-bottom:1.5rem;">
+    <div class="score-pill glass-pill" data-tilt>
+        <span class="score-label">Similarity:</span>
+        <strong>{{ (comparison.overall_similarity * 100)|round(1) }}%</strong>
+    </div>
+    <div class="score-pill glass-pill" data-tilt>
+        <span class="score-label">Text Overlap:</span>
+        <strong>{{ (comparison.jaccard_similarity * 100)|round(1) }}%</strong>
+    </div>
+    <div class="score-pill glass-pill" data-tilt>
+        <span class="score-label">Content Match:</span>
+        <strong>{{ (comparison.cosine_similarity * 100)|round(1) }}%</strong>
+    </div>
+</div>
+
+<div class="comparison-container">
+    <div class="doc-panel glass-inner">
+        <div class="doc-panel-header">
+            <div class="doc-icon">1</div>
+            <span>{{ comparison.doc1 }}</span>
+        </div>
+        <div class="doc-panel-content">
+            {{ comparison.highlights.doc1|safe }}
+        </div>
+    </div>
+    <div class="doc-panel glass-inner">
+        <div class="doc-panel-header">
+            <div class="doc-icon">2</div>
+            <span>{{ comparison.doc2 }}</span>
+        </div>
+        <div class="doc-panel-content">
+            {{ comparison.highlights.doc2|safe }}
+        </div>
+    </div>
+</div>
+
+<!-- Matches -->
+<div class="matches-section">
+    <h4>🔗 Copied Passages Found ({{ comparison.exact_matches|length }})</h4>
+    <div class="matches-grid">
+    {% if comparison.exact_matches %}
+        {% for match in comparison.exact_matches %}
+        <div class="match-card glass-inner" data-tilt data-tilt-max="5">
+            <div class="match-meta">
+                <span>Match #{{ loop.index }}</span>
+                <span>{{ match.length }} words</span>
+                <span>Pos: {{ match.word_pos1 }} & {{ match.word_pos2 }}</span>
+            </div>
+            <div class="match-text">"{{ match.text[:300] }}"</div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state glass-panel" style="grid-column: 1 / -1;">
+            <div class="empty-icon">✅</div>
+            <h3>No exact copied passages found</h3>
+            <p>These documents don't share any word-for-word copied sections.</p>
+        </div>
+    {% endif %}
+    </div>
+</div>
+
+{% elif mode == 'overview' and scan_data %}
+<!-- Results Overview -->
+<div style="margin-top:1.5rem;">
+    <div class="section-title space-between">
+        <h3>Overview</h3>
+        <a href="/" class="back-btn glass-btn">← New Check</a>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-card glass-panel" data-tilt>
+            <div class="stat-value text-primary">{{ scan_data.results.total_documents }}</div>
+            <div class="stat-label">Files Checked</div>
+        </div>
+        <div class="summary-card glass-panel" data-tilt>
+            <div class="stat-value text-secondary">{{ scan_data.results.total_pairs_checked }}</div>
+            <div class="stat-label">Comparisons Made</div>
+        </div>
+        <div class="summary-card glass-panel" data-tilt>
+            <div class="stat-value text-warning">{{ scan_data.results.flagged_pairs }}</div>
+            <div class="stat-label">Suspicious Pairs</div>
+        </div>
+        <div class="summary-card glass-panel" data-tilt>
+            <div class="stat-value text-success">{{ scan_data.results.scan_time }}s</div>
+            <div class="stat-label">Time Taken</div>
+        </div>
+    </div>
+
+    <div class="results-table-container glass-panel">
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>File 1</th>
+                    <th>File 2</th>
+                    <th>Similarity</th>
+                    <th>Overlap</th>
+                    <th>Content</th>
+                    <th>Copies</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in scan_data.results.all_results %}
+                <tr>
+                    <td><strong>{{ result.doc1 }}</strong></td>
+                    <td><strong>{{ result.doc2 }}</strong></td>
+                    <td>
+                        {% set sim = result.overall_similarity %}
+                        <span class="sim-badge {% if sim >= 0.7 %}sim-high{% elif sim >= 0.3 %}sim-medium{% else %}sim-low{% endif %}">
+                            {% if sim >= 0.7 %}🔴{% elif sim >= 0.3 %}🟡{% else %}🟢{% endif %}
+                            {{ (sim * 100)|round(1) }}%
+                        </span>
+                    </td>
+                    <td class="font-mono">{{ (result.jaccard_similarity * 100)|round(1) }}%</td>
+                    <td class="font-mono">{{ (result.cosine_similarity * 100)|round(1) }}%</td>
+                    <td>{{ result.exact_matches|length }}</td>
+                    <td>
+                        <a href="/compare?scan_id={{ scan_id }}&doc1={{ result.doc1 }}&doc2={{ result.doc2 }}" class="compare-btn glass-btn-primary">
+                            Compare ➔
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
